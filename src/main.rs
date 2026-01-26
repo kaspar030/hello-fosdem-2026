@@ -1,13 +1,25 @@
 #![no_main]
 #![no_std]
 
-use ariel_os::debug::{exit, log::info, ExitCode};
+use ariel_os::debug::log::info;
 
-#[ariel_os::task(autostart)]
-async fn main() {
-    info!(
-        "Hello from main()! Running on a {} board.",
-        ariel_os::buildinfo::BOARD
-    );
-    exit(ExitCode::SUCCESS);
+use ariel_os::{
+    gpio::{Level, Output},
+    time::Timer,
+};
+
+mod board {
+    use ariel_os::hal::{define_peripherals, peripherals};
+
+    define_peripherals!(Peripherals { led0: P0_13 });
+}
+
+#[ariel_os::task(autostart, peripherals)]
+async fn main(peripherals: board::Peripherals) {
+    let mut led0 = Output::new(peripherals.led0, Level::Low);
+
+    loop {
+        Timer::after_millis(1000).await;
+        led0.toggle();
+    }
 }
