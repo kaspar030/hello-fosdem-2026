@@ -4,8 +4,16 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-ariel-os = { path = "build/imports/ariel-os/src/ariel-os", features = ["time"] }
+ariel-os = { path = "build/imports/ariel-os/src/ariel-os", features = [
+  "i2c",
+  "time",
+] }
 ariel-os-boards = { path = "build/imports/ariel-os/src/ariel-os-boards" }
+
+embedded-sht3x = { git = "https://gitlab.com/ghislainmary/embedded-sht3x", features = [
+  "async",
+] }
+
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = [
   'cfg(context, values(any()))',
