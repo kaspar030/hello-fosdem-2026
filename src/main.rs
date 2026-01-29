@@ -22,6 +22,7 @@ use heapless::String;
 
 use embedded_sht3x::{DEFAULT_I2C_ADDRESS, Sht3x};
 
+#[cfg(context = "nrf5284dk")]
 mod board {
     use ariel_os::hal::{define_peripherals, peripherals};
 
@@ -31,6 +32,19 @@ mod board {
         led0: P0_13,
         i2c_sda: P0_26,
         i2c_scl: P0_27,
+    });
+}
+
+#[cfg(context = "rpi-pico")]
+mod board {
+    use ariel_os::hal::{define_peripherals, peripherals};
+
+    pub type SensorI2c = ariel_os::hal::i2c::controller::I2C0;
+
+    define_peripherals!(Peripherals {
+        led0: PIN_25,
+        i2c_sda: PIN_12,
+        i2c_scl: PIN_13,
     });
 }
 
