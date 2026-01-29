@@ -10,6 +10,16 @@ use ariel_os::{
     time::{Delay, Timer},
 };
 
+use ariel_os::{
+    net,
+    reexports::embassy_net::{Ipv4Address, tcp::TcpSocket},
+};
+
+use core::fmt::Write as _;
+use core::str::FromStr as _;
+use embedded_io_async::Write as _;
+use heapless::String;
+
 use embedded_sht3x::{DEFAULT_I2C_ADDRESS, Sht3x};
 
 mod board {
@@ -17,7 +27,7 @@ mod board {
 
     pub type SensorI2c = ariel_os::hal::i2c::controller::TWISPI0;
 
-    ariel_os::hal::define_peripherals!(Peripherals {
+    define_peripherals!(Peripherals {
         led0: P0_13,
         i2c_sda: P0_26,
         i2c_scl: P0_27,
@@ -46,8 +56,34 @@ async fn main(peripherals: board::Peripherals) {
         let temp = measurement.temperature.celcius();
         let hum = measurement.relative_humidity;
 
-        info!("temp: {} °C, rel. hum.: {} %\n", temp, hum);
+        let mut s: String<64> = String::new();
+        write!(s, "temp: {temp:.1} °C, rel. hum.: {hum:.1} %\n").unwrap();
+
+        info!("{}", s.as_str());
+
+        if let Err(e) = report(s.as_str()).await {
+            info!("reporting failed: {}", e);
+        }
 
         Timer::after_millis(1000).await;
     }
+}
+
+async fn report(s: &str) -> Result<(), &'static str> {
+    let host_addr = Ipv4Address::from_str("192.168.1.131").unwrap();
+    let stack = net::network_stack().await.unwrap();
+    let mut rx_buffer = [0; 256];
+    let mut tx_buffer = [0; 256];
+    stack.wait_config_up().await;
+    let mut socket = TcpSocket::new(stack, &mut rx_buffer, &mut tx_buffer);
+    socket
+        .connect((host_addr, 4242))
+        .await
+        .map_err(|_| "connect")?;
+    socket
+        .write_all(s.as_bytes())
+        .await
+        .map_err(|_| "write_all")?;
+    socket.flush().await.map_err(|_| "flush")?;
+    Ok(())
 }

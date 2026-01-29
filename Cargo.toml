@@ -6,6 +6,7 @@ edition = "2024"
 [dependencies]
 ariel-os = { path = "build/imports/ariel-os/src/ariel-os", features = [
   "i2c",
+  "tcp",
   "time",
 ] }
 ariel-os-boards = { path = "build/imports/ariel-os/src/ariel-os-boards" }
@@ -13,6 +14,9 @@ ariel-os-boards = { path = "build/imports/ariel-os/src/ariel-os-boards" }
 embedded-sht3x = { git = "https://gitlab.com/ghislainmary/embedded-sht3x", features = [
   "async",
 ] }
+
+embedded-io-async = "0.6.1"
+heapless = "0.9.2"
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = [
